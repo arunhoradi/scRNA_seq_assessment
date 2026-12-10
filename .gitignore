@@ -1,0 +1,20 @@
+Raw sequencing and expression data 
+
+data/ *.fastq *.fastq.gz *.fq *.fq.gz *.mtx *.h5 *.bam *.bai 
+
+Analysis outputs 
+
+results/ logs/ *.rds *.RData *.Rdata 
+
+Patient-level metadata 
+
+metadata/sample_metadata.csv 
+
+Temporary files 
+
+*.tmp *.log .Rhistory .Rproj.user/ 
+
+OS files 
+
+.DS_Store Thumbs.db 
+
