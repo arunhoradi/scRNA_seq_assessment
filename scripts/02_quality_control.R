@@ -18,7 +18,82 @@ for (sample in names(seurat_list)) {
     PercentageFeatureSet(seurat_list[[sample]], pattern = "^MT-")
 }
 
-#Generating the vln plot for the sample
+# Select first cirrhotic sample
 
-VlnPlot(seurat_list[["cirrhotic_1"]], 
-        features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), ncol = 3)
+obj <- seurat_list[["cirrhotic_1"]]
+
+# Count cells with mitochondrial percentage > 5%
+
+sum(obj$percent.mt > 5)
+
+# Count cells with mitochondrial percentage > 10%
+
+sum(obj$percent.mt > 10)
+
+# Count cells with mitochondrial percentage > 20%
+
+sum(obj$percent.mt > 20)
+
+#calculate the cells aboven 10% mt content
+
+sum(obj$percent.mt > 10) / ncol(obj) * 100
+
+#creating vln plot for all 10 samples using for loop and saving them
+#on newly created QC_plots folder
+
+for (sample in names(seurat_list)) {
+  
+  obj <- seurat_list[[sample]]
+  
+  p <- VlnPlot(
+    obj,
+    features = c(
+      "nFeature_RNA",
+      "nCount_RNA",
+      "percent.mt"
+    ),
+    ncol = 3
+  )
+  
+  ggsave(
+    filename = paste0(
+      "results/QC_plots/",
+      sample,
+      "_QC_violin.pdf"
+    ),
+    plot = p,
+    width = 12,
+    height = 5
+  )
+  
+}
+
+#creating a QC summary table
+
+qc_summary <- do.call(
+  rbind,
+  lapply(names(seurat_list), function(sample) {
+    
+    obj <- seurat_list[[sample]]
+    
+    data.frame(
+      sample = sample,
+      condition = unique(obj$condition)[1],
+      cells = ncol(obj),
+      median_genes = median(obj$nFeature_RNA),
+      median_counts = median(obj$nCount_RNA),
+      median_mt = median(obj$percent.mt),
+      cells_mt_above_10 = sum(obj$percent.mt > 10),
+      percent_cells_mt_above_10 =
+        mean(obj$percent.mt > 10) * 100
+    )
+    
+  })
+)
+
+
+
+
+print(qc_summary)
+
+write.csv(qc_summary, "results/qc_summary.csv", row.names = FALSE)
