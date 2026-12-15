@@ -127,4 +127,34 @@ print(qc_comparison)
 
 # Saving the QC comparison table in CSV format
 
-write.csv(qc_comparison, "results/QC_threshold_comparison.csv", row.names = FALSE)
+write.csv(qc_comparison, "results/QC_threshold_comparison.csv", 
+          row.names = FALSE)
+
+# Visualizing the relation between QC metrics
+
+obj<- seurat_list[["cirrhotic_1"]]
+
+p1<- FeatureScatter(obj, feature1 = "nCount_RNA", feature2 = "percent.mt")
+
+p2<- FeatureScatter(obj,feature1 = "nCount_RNA", feature2 = "nFeature_RNA")
+
+p1+p2
+
+# Creating the filtered Seurat list
+
+seurat_filtered<- list()
+
+for (sample in names(seurat_list)) {
+  
+  obj<- seurat_list[[sample]]
+  
+  filtered_obj<- subset(obj, subset = nFeature_RNA>200 &
+                          nFeature_RNA<6000 &
+                          percent.mt<20)
+  seurat_filtered[[sample]]<- filtered_obj
+  
+  cat(sample, ": Before =", ncol(obj),
+      "| After = ", ncol(filtered_obj), 
+      "\n")
+}
+
