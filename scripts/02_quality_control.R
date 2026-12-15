@@ -97,3 +97,34 @@ qc_summary <- do.call(
 print(qc_summary)
 
 write.csv(qc_summary, "results/qc_summary.csv", row.names = FALSE)
+
+#comparing the QC threshold across all sample
+
+qc_comparison<- do.call(rbind, 
+                        lapply(names(seurat_list), function(sample){
+                          
+                          obj <- seurat_list[[sample]]
+                          
+                          data.frame(sample = sample, 
+                                     
+                                     condition = unique(obj$condition),
+                                     
+                                     total_cells= ncol(obj), 
+                                     
+                                     retained_10= mean(obj$nFeature_RNA > 200&
+                                                       obj$nFeature_RNA < 6000&
+                                                       obj$percent.mt < 10)*100,
+                                     
+                                     retained_20= mean(obj$nFeature_RNA > 200&
+                                                         obj$nFeature_RNA < 6000&
+                                                         obj$percent.mt < 20)*100)
+                          
+                          
+                        }) 
+                        )
+
+print(qc_comparison)
+
+# Saving the QC comparison table in CSV format
+
+write.csv(qc_comparison, "results/QC_threshold_comparison.csv", row.names = FALSE)
