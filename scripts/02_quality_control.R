@@ -157,4 +157,38 @@ for (sample in names(seurat_list)) {
       "| After = ", ncol(filtered_obj), 
       "\n")
 }
+# Comparing cell numbers before and after filtering
+
+filter_summary<- data.frame(
+  sample= names(seurat_list),
+  before= sapply(seurat_list, ncol),
+  after= sapply(seurat_filtered, ncol)
+  )
+filter_summary$retention_percent<- 
+  filter_summary$after / filter_summary$before *100
+
+print(filter_summary)
+
+write.csv(
+  filter_summary,
+  "results/QC_filter_summary.csv", row.names = FALSE)
+
+saveRDS(seurat_filtered, file = "results/seurat_filtered_samples.rds")
+
+#checking BiocManager package availability
+
+print(requireNamespace("BiocManager", quietly = TRUE))
+
+#checking scDblFinder package availability
+
+print(requireNamespace("scDblFinder", quietly = TRUE))
+
+#Installing scDblFinder using BiocManager
+
+BiocManager::install("scDblFinder", ask = FALSE, update = FALSE)
+
+#Installing scDblFinder
+
+library(scDblFinder)
+library(SingleCellExperiment)
 
