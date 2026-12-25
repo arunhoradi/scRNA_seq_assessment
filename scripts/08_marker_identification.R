@@ -226,3 +226,89 @@ ggsave(
   height = 7
 )
 
+# Creating the annotation table
+
+# Create cluster annotations
+cell_annotations <- c(
+  "CD4 T cells",              # 0
+  "CD8 T cells",              # 1
+  "NK cells",                 # 2
+  "Classical monocytes",      # 3
+  "Cytotoxic NK cells",       # 4
+  "B cells",                  # 5
+  "Endothelial cells",        # 6
+  "cDC2",                     # 7
+  "Epithelial-like cells",    # 8
+  "TREM2+ macrophages",       # 9
+  "Kupffer-like macrophages", # 10
+  "Cytotoxic lymphocytes",    # 11
+  "Plasma cells",             # 12
+  "Proliferating cells",      # 13
+  "Pericyte-like cells",      # 14
+  "cDC1",                     # 15
+  "pDC-like cells",           # 16
+  "Endothelial cells",        # 17
+  "Unresolved immune cells",  # 18
+  "Unresolved cells",         # 19
+  "Mast cells"                # 20
+)
+
+names(cell_annotations) <- as.character(0:20)
+
+Idents(combined) <- "seurat_clusters"
+
+combined <- RenameIdents(
+  combined,
+  cell_annotations
+)
+
+combined <- RenameIdents(
+  combined,
+  cell_annotations
+)
+
+combined$cell_type <- Idents(combined)
+
+# Generating annotated UMAP
+
+p <- DimPlot(
+  combined,
+  reduction = "umap",
+  group.by = "cell_type",
+  label = TRUE,
+  repel = TRUE
+) +
+  ggtitle("CD45+ Liver Cell-Type Annotation")
+
+print(p)
+
+ggsave(
+  filename = "results/annotated_celltypes_UMAP.pdf",
+  plot = p,
+  width = 12,
+  height = 9
+)
+# Visualising the healthy and cirrhotic samples seperately
+
+p2 <- DimPlot(
+  combined,
+  reduction = "umap",
+  group.by = "cell_type",
+  split.by = "condition",
+  label = TRUE,
+  repel = TRUE
+)
+
+print(p2)
+
+ggsave(
+  filename = "results/annotated_celltypes_by_condition.pdf",
+  plot = p2,
+  width = 16,
+  height = 8
+)
+
+saveRDS(
+  combined,
+  file = "results/seurat_annotated.rds"
+)
